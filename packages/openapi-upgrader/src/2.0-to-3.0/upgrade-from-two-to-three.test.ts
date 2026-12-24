@@ -4178,4 +4178,26 @@ describe('upgradeFromTwoToThree', () => {
     expect(response200.content?.['text/plain']?.example).toBe('active')
     expect((response200 as Record<string, unknown>).examples).toBeUndefined()
   })
+
+  it('handles null operation responses without throwing', () => {
+    const result = upgradeFromTwoToThree({
+      swagger: '2.0',
+      info: { title: 'Test', version: '1.0.0' },
+      paths: {
+        '/ping': {
+          get: {
+            responses: {
+              '200': null,
+              '204': { description: 'No Content' },
+            },
+          },
+        },
+      },
+    } as unknown as Parameters<typeof upgradeFromTwoToThree>[0])
+
+    expect(result.paths?.['/ping']?.get?.responses?.['200']).toBeNull()
+    expect(result.paths?.['/ping']?.get?.responses?.['204']).toStrictEqual({
+      description: 'No Content',
+    })
+  })
 })

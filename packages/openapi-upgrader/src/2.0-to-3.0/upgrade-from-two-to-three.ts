@@ -1294,7 +1294,7 @@ function migrateParameters(
 
 /** Convert a 2.0 response in place using the owning operation's effective response media types. */
 export const transformResponseObject = (responseObj: UnknownObject, produces: readonly string[]): UnknownObject => {
-  if (typeof responseObj.$ref === 'string') {
+  if (!isObjectLike(responseObj) || typeof responseObj.$ref === 'string') {
     return responseObj
   }
 
